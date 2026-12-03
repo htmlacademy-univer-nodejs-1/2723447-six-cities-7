@@ -6,7 +6,8 @@ import type {MiddlewareInterface} from './middleware.interface.js';
 import {HttpError} from './http-error.js';
 
 export class DocumentExistsMiddleware implements MiddlewareInterface {
-  constructor(private readonly service: DocumentFinderInterface, private readonly parameter: string, private readonly resource: string) {}
+  constructor(private readonly service: DocumentFinderInterface, private readonly parameter: string, private readonly resource: string) {
+  }
 
   public readonly execute: RequestHandler = async (request, response, next) => {
     try {

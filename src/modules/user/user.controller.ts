@@ -23,14 +23,14 @@ export class UserController extends Controller {
   constructor(
     @inject(Component.AuthService) private readonly auth: AuthServiceInterface,
     @inject(Component.UserService) private readonly users: UserServiceInterface,
-    @inject(Component.AuthContext) context: AuthContext,
+    @inject(Component.AuthContext) private readonly context: AuthContext,
     @inject(Component.Config) config: ConfigInterface
   ) {
     super();
     this.addRoute({path: '/', method: 'post', handler: this.create, middlewares: [new ValidateDtoMiddleware(CreateUserDto)]});
     this.addRoute({path: '/:userId/avatar', method: 'post', handler: this.uploadAvatar, middlewares: [
       new ValidateObjectIdMiddleware('userId'),
-      new AuthMiddleware(context),
+      new AuthMiddleware(this.context),
       new OwnerMiddleware('userId'),
       new UploadFileMiddleware(config.get('UPLOAD_DIRECTORY'), 'avatar'),
       new DocumentExistsMiddleware(users, 'userId', 'Пользователь')
@@ -38,6 +38,10 @@ export class UserController extends Controller {
   }
 
   private readonly create = async (request: Request, response: Response): Promise<void> => {
+    if (request.headers.authorization) {
+      await this.context.userId(request);
+      throw new HttpError(StatusCodes.FORBIDDEN, 'Регистрация доступна только анонимным клиентам');
+    }
     try {
       const user = await this.auth.register(request.body as CreateUserDto);
       this.created(response, toUserResponse(user));

@@ -35,7 +35,7 @@ export class OfferResponse {
 }
 
 export function toUserResponse(user: HydratedDocument<UserDocument>): UserResponse {
-  return plainToInstance(UserResponse, {...user.toObject(), id: String(user._id)}, {excludeExtraneousValues: true});
+  return plainToInstance(UserResponse, {...user.toObject(), id: String(user._id), avatarUrl: user.avatarUrl || '/assets/default-avatar.svg'}, {excludeExtraneousValues: true});
 }
 
 export function toOfferResponse(offer: HydratedDocument<OfferDocument>, favorite = false, details = false, host?: UserResponse): OfferResponse {

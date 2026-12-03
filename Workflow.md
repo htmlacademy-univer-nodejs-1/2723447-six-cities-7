@@ -145,3 +145,20 @@ npm run cli -- --import ./mocks/offers.tsv mongodb://127.0.0.1:27017/six-cities
 Маршруты создания, редактирования и удаления предложений, добавления комментариев, управления избранным и загрузки аватара требуют токен. Идентификатор пользователя извлекается исключительно из сессии: поля `userId`, `hostId` и `authorId` в запросах не определяют пользователя. Загрузка аватара разрешена только владельцу профиля. Список предложений и премиальные предложения доступны без токена, но тогда `isFavorite` всегда `false`. Для авторизованного пользователя флаг зависит от его избранного.
 
 Пример последовательности запросов — в `requests/auth.http`. Для интеграционных проверок входа и выхода нужна доступная MongoDB. При отсутствии MongoDB можно проверять синтаксис, линтер, сборку и открытые маршруты, но не полноценный сценарий сессий.
+
+
+## REST API: итоговая проверка
+
+Все обязательные переменные окружения: `PORT=4000`, `DB_HOST=127.0.0.1`, `SALT=some-secret`, `UPLOAD_DIRECTORY=uploads`.
+
+Сервис: `npm run app` или `npm run app:pretty`. Компиляция: `npm run compile`. Полная сборка: `npm run build`. Линтер: `npm run lint`. CLI: `npm run cli -- --help`. Генерация данных: `npm run cli -- --generate 10 mocks/generated.tsv http://localhost:3000/offers`. Импорт в MongoDB: `npm run cli -- --import mocks/offers.tsv`. Тестовые данные отдаёт `npm run mock:server`.
+
+API и сценарии представлены в `specification/specification.yml`, `requests/auth.http`, `requests/avatar.http` и `requests/final-api.http`.
+
+Публичные ресурсы: регистрация (`POST /users`), вход (`POST /auth/login`), список и детали предложений (`GET /offers`, `GET /offers/:offerId`), комментарии (`GET /offers/:offerId/comments`), премиальные предложения (`GET /cities/:city/premium`) и статические файлы. Регистрация запрещена уже авторизованным клиентам.
+
+Приватные ресурсы (заголовок `Authorization: Bearer <token>`): `GET /auth/check`, `POST /auth/logout`, `POST /offers`, `PATCH /offers/:offerId`, `DELETE /offers/:offerId`, `POST /offers/:offerId/comments`, `GET /favorites`, `PUT /favorites/:offerId`, `DELETE /favorites/:offerId`, `POST /users/:userId/avatar`. Владелец предложения может изменять или удалять только его, а аватар — только владелец профиля.
+
+CORS-маршруты обслуживаются глобальной middleware `cors`. Файлы пользователей хранятся в `UPLOAD_DIRECTORY`, статически доступны под `/uploads`, каталог исключён из Git. Аватар по умолчанию доступен по `/assets/default-avatar.svg`.
+
+Локальная MongoDB должна быть запущена для проверки сценариев, которые работают с данными, включая регистрацию, токены, предложения и избранное. Без MongoDB можно проверить только компиляцию, линтер, CORS preflight, отсутствие маршрутов и раздачу статических файлов.

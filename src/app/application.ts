@@ -1,4 +1,5 @@
 import express, {type Express, type Request, type Response} from 'express';
+import cors from 'cors';
 import path from 'node:path';
 import {mkdirSync} from 'node:fs';
 import {inject, injectable} from 'inversify';
@@ -42,10 +43,12 @@ export class Application {
   }
 
   private registerMiddleware(): void {
+    this.server.use(cors());
     this.server.use(express.json());
     const uploads = path.resolve(this.config.get('UPLOAD_DIRECTORY'));
     mkdirSync(uploads, {recursive: true});
     this.server.use('/uploads', express.static(uploads));
+    this.server.use('/assets', express.static(path.resolve('public')));
   }
 
   private registerRoutes(): void {

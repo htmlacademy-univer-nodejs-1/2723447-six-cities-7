@@ -1,5 +1,5 @@
 import {Type} from 'class-transformer';
-import {IsArray, ArrayMinSize, ArrayMaxSize, IsBoolean, IsDateString, IsEnum, IsInt, IsString, IsUrl, Length, Max, Min, ValidateNested, IsMongoId, IsOptional} from 'class-validator';
+import {IsArray, ArrayMinSize, ArrayMaxSize, IsBoolean, IsDateString, IsEnum, IsInt, IsString, IsUrl, Length, Max, Min, ValidateNested} from 'class-validator';
 import type {CityName, Convenience, HousingType} from '../../../types/offer.type.js';
 import {LocationDto} from './location.dto.js';
 
@@ -61,7 +61,4 @@ export class CreateOfferDto {
   @Type(() => LocationDto)
   public location!: LocationDto;
 
-  @IsOptional()
-  @IsMongoId()
-  public hostId?: string;
 }

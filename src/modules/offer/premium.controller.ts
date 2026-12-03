@@ -1,4 +1,7 @@
 import {inject, injectable} from 'inversify';
+import {StatusCodes} from 'http-status-codes';
+import {HttpError} from '../../shared/libs/http/http-error.js';
+import {CityValues} from './dto/create-offer.dto.js';
 import type {Request, Response} from 'express';
 import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
@@ -20,6 +23,9 @@ export class PremiumController extends Controller {
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {
+    if (!CityValues.includes(request.params.city)) {
+      throw new HttpError(StatusCodes.BAD_REQUEST, 'Неизвестный город');
+    }
     const userId = await requestUserId(request, this.context);
     const items = await this.offers.findPremium(request.params.city);
     this.ok(response, await Promise.all(items.map(async (offer) => toOfferResponse(offer,
